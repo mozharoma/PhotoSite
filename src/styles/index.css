@@ -32,9 +32,9 @@ body {
   --color-warning-text: #7a4d0b;
   --color-success: #3f7d20;
 
-  /* Шрифты — жирный моноширинный для заголовков/акцентов, нейтральный гротеск для текста */
-  --font-mono: 'Space Mono', 'JetBrains Mono', 'Courier New', monospace;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Шрифты — системный гротеск, как было изначально (без Google Fonts) */
+  --font-mono: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   /* Крупные, "блобовые" скругления — как в референсе */
   --radius-sm: 12px;
