@@ -1,0 +1,90 @@
+{
+  "name": "Фотопечать — обработка заказа",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "photo-print-order",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook: новый заказ",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ВСТАВЬТЕ_ID_ТАБЛИЦЫ_GOOGLE_SHEETS"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Заказы"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Номер заказа": "={{$json.body.orderNumber}}",
+            "Дата": "={{$json.body.createdAt}}",
+            "ФИО": "={{$json.body.customer.name}}",
+            "Телефон": "={{$json.body.customer.phone}}",
+            "E-mail": "={{$json.body.customer.email}}",
+            "ПВЗ": "={{$json.body.pvz.network}} — {{$json.body.pvz.address}}",
+            "Позиции": "={{$json.body.items.map(i => i.label + ' x' + i.qty).join(', ')}}",
+            "Сумма": "={{$json.body.total}}",
+            "Папка на Диске": "={{$json.body.diskFolderPath}}",
+            "Файлов": "={{$json.body.files.length}}"
+          }
+        }
+      },
+      "id": "google-sheets",
+      "name": "Google Sheets: добавить заказ",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [520, 180]
+    },
+    {
+      "parameters": {
+        "chatId": "ВСТАВЬТЕ_ID_ЧАТА_МЕНЕДЖЕРА",
+        "text": "=Новый заказ №{{$json.body.orderNumber}}\nФИО: {{$json.body.customer.name}}\nТелефон: {{$json.body.customer.phone}}\nE-mail: {{$json.body.customer.email}}\nПВЗ: {{$json.body.pvz.network}} — {{$json.body.pvz.address}}\nСумма: {{$json.body.total}} ₽\nФайлов: {{$json.body.files.length}}\nПапка на Диске: {{$json.body.diskFolderPath}}",
+        "additionalFields": {}
+      },
+      "id": "telegram",
+      "name": "Telegram: уведомить менеджера",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "order@photoprint.example",
+        "toEmail": "={{$json.body.customer.email}}",
+        "subject": "=Ваш заказ №{{$json.body.orderNumber}} принят",
+        "text": "=Здравствуйте, {{$json.body.customer.name}}!\n\nВаш заказ №{{$json.body.orderNumber}} на сумму {{$json.body.total}} ₽ принят в обработку.\nПечать займёт 1–2 рабочих дня, ещё 1–2 дня — доставка в пункт выдачи «{{$json.body.pvz.network}}» ({{$json.body.pvz.address}}).\n\nСпасибо, что выбрали нас!",
+        "options": {}
+      },
+      "id": "send-email",
+      "name": "Email клиенту",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [520, 420]
+    }
+  ],
+  "connections": {
+    "Webhook: новый заказ": {
+      "main": [
+        [
+          { "node": "Google Sheets: добавить заказ", "type": "main", "index": 0 },
+          { "node": "Telegram: уведомить менеджера", "type": "main", "index": 0 },
+          { "node": "Email клиенту", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}
